@@ -89,17 +89,26 @@ def test_diet_claude_format(sample, capsys):
 
 def test_diet_write_creates_and_merges_files(sample, capsys):
     (sample / ".cursorignore").write_text(".env\n", encoding="utf-8")
-    code, out, _ = run(capsys, "diet", str(sample), "--no-git", "--write", "cursor,aider,gemini,claude")
+    (sample / ".codeiumignore").write_text(".env\n", encoding="utf-8")
+    code, out, _ = run(
+        capsys, "diet", str(sample), "--no-git", "--write", "cursor,aider,gemini,codeium,continue,claude"
+    )
     assert code == 0
     cursor = (sample / ".cursorignore").read_text(encoding="utf-8")
     assert cursor.startswith(".env\n") and "/package-lock.json" in cursor
     assert (sample / ".aiderignore").exists() and (sample / ".geminiignore").exists()
+    codeium = (sample / ".codeiumignore").read_text(encoding="utf-8")
+    continue_rules = (sample / ".continueignore").read_text(encoding="utf-8")
+    assert codeium.startswith(".env\n") and "/package-lock.json" in codeium
+    assert "/package-lock.json" in continue_rules
     settings = json.loads((sample / ".claude" / "settings.json").read_text(encoding="utf-8"))
     assert "Read(./package-lock.json)" in settings["permissions"]["deny"]
     assert "wrote .claude/settings.json" in out
     # Running again changes nothing.
-    run(capsys, "diet", str(sample), "--no-git", "--write", "cursor")
+    run(capsys, "diet", str(sample), "--no-git", "--write", "cursor,codeium,continue")
     assert (sample / ".cursorignore").read_text(encoding="utf-8") == cursor
+    assert (sample / ".codeiumignore").read_text(encoding="utf-8") == codeium
+    assert (sample / ".continueignore").read_text(encoding="utf-8") == continue_rules
 
 
 def test_diet_write_rejects_unknown_tool(sample, capsys):

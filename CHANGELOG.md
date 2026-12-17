@@ -13,6 +13,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Support Windsurf and Continue ignore files in `diet --write`.
+
 - `repoweight scan`: weighs every file in tokens and prints a terminal report with context-window fit (8K to 2M),
   categories, heaviest directories and files, and a diet summary.
 - Dependency-free token estimator calibrated against tiktoken `o200k_base` (about 5% per repo), plus `--exact` with tiktoken.

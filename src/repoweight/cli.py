@@ -88,7 +88,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--write",
         default=None,
         metavar="TOOLS",
-        help="comma-separated: cursor,aider,gemini,claude. Merges into existing files.",
+        help="comma-separated: cursor,aider,gemini,codeium,continue,claude. Merges into existing files.",
     )
 
     p = sub.add_parser("pack", help="pack the most useful files into one prompt under a budget")
@@ -199,7 +199,7 @@ def cmd_diet(args: argparse.Namespace) -> int:
         if unknown:
             print(
                 f"repoweight: unknown tool(s) for --write: {', '.join(unknown)} "
-                f"(choose from cursor, aider, gemini, claude)",
+                f"(choose from {', '.join((*IGNORE_FILES, 'claude'))})",
                 file=sys.stderr,
             )
             return 2

@@ -14,11 +14,19 @@ FORMATS = {
     "cursor": ".cursorignore",
     "aider": ".aiderignore",
     "gemini": ".geminiignore",
+    "codeium": ".codeiumignore",
+    "continue": ".continueignore",
     "claude": ".claude/settings.json permissions.deny entries",
     "json": "machine-readable list of rules",
 }
 
-IGNORE_FILES = {"cursor": ".cursorignore", "aider": ".aiderignore", "gemini": ".geminiignore"}
+IGNORE_FILES = {
+    "cursor": ".cursorignore",
+    "aider": ".aiderignore",
+    "gemini": ".geminiignore",
+    "codeium": ".codeiumignore",
+    "continue": ".continueignore",
+}
 
 
 @dataclass

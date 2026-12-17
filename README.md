@@ -75,6 +75,8 @@ repoweight: 10 rules hide 778K tokens (2.04M -> 1.26M)
 | Cursor | `.cursorignore` | gitignore syntax |
 | Aider | `.aiderignore` | gitignore syntax |
 | Gemini CLI | `.geminiignore` | gitignore syntax |
+| Windsurf / Codeium | `.codeiumignore` | gitignore syntax |
+| Continue | `.continueignore` | gitignore syntax |
 | Claude Code | `.claude/settings.json` | `permissions.deny` entries such as `Read(./pnpm-lock.yaml)` |
 | Anything else | stdout | `repoweight diet --format gitignore|claude|json` |
 
@@ -136,7 +138,7 @@ repoweight works alongside these tools: run `repoweight diet` first and the pack
 ```text
 repoweight [scan] [TARGET] [--open] [--html FILE] [--json] [--top N] [--window 64k]
                            [--fail-above TOKENS] [--exact] [--exclude GLOB] [--no-git]
-repoweight diet [TARGET] [--format gitignore|cursor|aider|gemini|claude|json] [--write cursor,aider,gemini,claude]
+repoweight diet [TARGET] [--format gitignore|cursor|aider|gemini|codeium|continue|claude|json] [--write cursor,aider,gemini,codeium,continue,claude]
 repoweight pack [TARGET] [--budget 100k] [--format markdown|xml] [--tests] [-o FILE]
 ```
 
