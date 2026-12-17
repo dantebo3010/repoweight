@@ -10,6 +10,10 @@ All notable changes to this project are documented here. The format follows
 - Add a self-contained SVG token weight badge command.
 - Detect additional Swift, Terraform, R, Julia and Paket lockfiles and generated .NET files.
 
+### Fixed
+
+- Add keyboard navigation and focus indicators to the HTML treemap.
+
 ## [0.1.0] - 2026-12-17
 
 ### Added

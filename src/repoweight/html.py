@@ -69,6 +69,8 @@ button:hover{border-color:#3a4258}button.on{background:#25304a;border-color:var(
 main{display:grid;grid-template-columns:1fr 380px;height:calc(100% - 66px)}
 #left{display:flex;flex-direction:column;min-width:0;padding:10px 12px 12px 16px}
 #crumbs{color:var(--dim);padding:2px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dir:focus-visible{z-index:4}
 #crumbs a{color:var(--fg);cursor:pointer;text-decoration:none}#crumbs a:hover{color:var(--accent)}
 #map{position:relative;flex:1;border-radius:10px;overflow:hidden;background:#0f121a;border:1px solid var(--line)}
 .n{position:absolute;overflow:hidden;border-radius:3px}
@@ -94,7 +96,7 @@ h3:first-child{margin-top:4px}
 .sw{width:10px;height:10px;border-radius:3px;flex:none}
 .row .k{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .row .t{font-variant-numeric:tabular-nums;color:var(--dim)}
-.file{cursor:pointer;border-radius:5px;padding:2px 4px;margin:0 -4px}.file:hover{background:#1a1f2b}
+.file{width:100%;text-align:left;background:transparent;border:0;cursor:pointer;border-radius:5px;padding:2px 4px;margin:0 -4px}.file:hover{background:#1a1f2b}
 .tag{font-size:10px;padding:1px 5px;border-radius:4px;background:#2a1a1e;color:#ff9aa3}
 pre{background:#0f121a;border:1px solid var(--line);border-radius:8px;padding:10px;max-height:220px;overflow:auto;font:11.5px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfd5e3}
 .diet{background:linear-gradient(135deg,#132a1f,#12151d);border:1px solid #1f4632;border-radius:10px;padding:12px}
@@ -120,7 +122,7 @@ footer{color:var(--dim);font-size:11px;margin-top:20px}footer a{color:var(--dim)
  </div>
 </header>
 <main>
- <section id="left"><div id="crumbs"></div><div id="map"></div></section>
+ <section id="left"><div id="crumbs"></div><div id="map" role="region" tabindex="-1" aria-label="Repository treemap"></div></section>
  <aside id="side"></aside>
 </main>
 <div id="tip"></div>
@@ -162,9 +164,10 @@ function current(){var root=filter(D.tree)||{name:D.name,tokens:0,children:[]};v
   return trail}
 function draw(){
   var trail=current(),node=trail[trail.length-1];map.innerHTML="";
-  var cr=trail.map(function(t,i){return '<a data-i="'+i+'">'+esc(i===0?D.name:t.name)+'</a>'}).join(' <span>/</span> ');
+  var cr=trail.map(function(t,i){return '<a href="#" data-i="'+i+'">'+esc(i===0?D.name:t.name)+'</a>'}).join(' <span>/</span> ');
   $("crumbs").innerHTML=cr+' <span style="margin-left:10px">'+human(node.tokens)+' tokens \u00b7 '+(node.tokens/total*100).toFixed(1)+'% of repo</span>';
-  Array.prototype.forEach.call($("crumbs").querySelectorAll("a"),function(a){a.onclick=function(){zoom=zoom.slice(0,+a.dataset.i);draw()}});
+  Array.prototype.forEach.call($("crumbs").querySelectorAll("a"),function(a){a.onclick=function(e){e.preventDefault();zoom=zoom.slice(0,+a.dataset.i);draw();map.focus()}});
+  map.setAttribute("aria-label",(zoom.length?zoom.join("/") : D.name)+", "+human(node.tokens)+" tokens, "+(node.tokens/total*100).toFixed(1)+"% of repo");
   var W=map.clientWidth,H=map.clientHeight,frag=document.createDocumentFragment();
   var prefix=zoom.length?zoom.join("/")+"/":"";
   function rec(n,x,y,w,h,depth,path){
@@ -177,7 +180,11 @@ function draw(){
     var d=document.createElement("div");d.className="n dir";d.style.cssText="left:"+x+"px;top:"+y+"px;width:"+w+"px;height:"+h+"px";
     d._dir=path;d._n=n;var head=(depth>0&&h>34&&w>50)?16:0;
     if(head)d.innerHTML='<div class="lbl">'+esc(n.name)+' \u00b7 '+human(n.tokens)+'</div>';
-    if(depth>0)frag.appendChild(d);
+    if(depth>0){
+      d.tabIndex=0;d.setAttribute("role","button");
+      d.setAttribute("aria-label","Zoom into "+path.join("/")+", "+human(n.tokens)+" tokens");
+      frag.appendChild(d);
+    }
     var pad=depth>0?2:0;
     if(depth>5||(w*h<900&&depth>0))return;
     squarify(n.children,x+pad,y+pad+head,w-2*pad,h-2*pad-head).forEach(function(r){
@@ -187,6 +194,18 @@ function draw(){
 }
 map.addEventListener("click",function(e){var t=e.target;while(t&&t!==map&&!t._n)t=t.parentNode;if(!t||t===map)return;
   if(t._dir){zoom=t._dir;hlPath=null;draw()}else if(t._n&&t._n.path){var parts=t._n.path.split("/");parts.pop();if(parts.join("/")!==zoom.join("/")){zoom=parts;draw()}}});
+map.addEventListener("keydown",function(e){
+  var t=e.target;
+  if(t._dir&&(e.key==="Enter"||e.key===" ")){
+    e.preventDefault();zoom=t._dir;hlPath=null;draw();map.focus();
+  }
+});
+document.addEventListener("keydown",function(e){
+  if(e.key==="Home"||e.key==="Escape"||e.key==="Backspace"){
+    if(!zoom.length)return;
+    e.preventDefault();zoom=e.key==="Home"?[]:zoom.slice(0,-1);hlPath=null;draw();map.focus();
+  }
+});
 map.addEventListener("contextmenu",function(e){if(zoom.length){e.preventDefault();zoom=zoom.slice(0,-1);draw()}});
 map.addEventListener("mousemove",function(e){var t=e.target;while(t&&t!==map&&!t._n)t=t.parentNode;if(!t||t===map){tip.style.display="none";return}
   var n=t._n,p=n.path||((t._dir||[]).join("/")+"/"),h='<div class="p">'+esc(p)+'</div><div class="m">'+human(n.tokens)+' tokens \u00b7 '+(n.tokens/total*100).toFixed(2)+'% of repo';
@@ -209,7 +228,7 @@ function side(){
   h+='<h3>Languages</h3>';
   D.languages.forEach(function(c){h+='<div class="row"><span class="sw" style="background:'+langColor(c.name)+'"></span><span class="k">'+esc(c.name)+'</span><span class="t">'+human(c.tokens)+'</span></div>'});
   h+='<h3>Heaviest files</h3>';
-  D.top.forEach(function(f){h+='<div class="row file" data-p="'+esc(f.path)+'"><span class="sw" style="background:'+(CAT[f.category]||"#777")+'"></span><span class="k" title="'+esc(f.path)+'">'+esc(f.path)+'</span>'+(f.noise?'<span class="tag">'+esc(f.noise)+'</span>':'')+'<span class="t">'+human(f.tokens)+'</span></div>'});
+  D.top.forEach(function(f){h+='<button type="button" class="row file" data-p="'+esc(f.path)+'"><span class="sw" style="background:'+(CAT[f.category]||"#777")+'"></span><span class="k" title="'+esc(f.path)+'">'+esc(f.path)+'</span>'+(f.noise?'<span class="tag">'+esc(f.noise)+'</span>':'')+'<span class="t">'+human(f.tokens)+'</span></button>'});
   h+='<footer>Counted with '+esc(D.counter)+'. Made with <a href="https://github.com/metraflaxtech-png/repoweight">repoweight</a> v'+esc(D.version)+'.</footer>';
   $("side").innerHTML=h;
   Array.prototype.forEach.call(document.querySelectorAll(".file"),function(el){el.onclick=function(){var p=el.dataset.p.split("/");p.pop();zoom=p;hlPath=el.dataset.p;draw()}});

@@ -61,3 +61,13 @@ def test_embedded_javascript_parses(sample, tmp_path):
     js.write_text(script, encoding="utf-8")
     proc = subprocess.run(["node", "--check", str(js)], capture_output=True, text=True)
     assert proc.returncode == 0, proc.stderr
+
+
+def test_treemap_exposes_keyboard_controls(sample):
+    repo = scan(sample, use_git=False)
+    html = render_html(repo, windows_with(), build_rules(repo))
+    assert 'id="map" role="region" tabindex="-1"' in html
+    assert ":focus-visible" in html
+    assert 'd.setAttribute("role","button")' in html
+    assert 'e.key==="Home"' in html
+    assert '<button type="button" class="row file"' in html
