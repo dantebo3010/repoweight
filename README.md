@@ -37,10 +37,10 @@ Most people guess. repoweight measures:
 
 ```bash
 # run it once without installing (needs uv)
-uvx --from git+https://github.com/metraflaxtech-png/repoweight repoweight .
+uvx repoweight .
 
 # or install it
-pipx install git+https://github.com/metraflaxtech-png/repoweight
+pipx install repoweight   # or: pip install repoweight
 repoweight .                        # weigh the current repo
 repoweight gh:pallets/flask --open  # any GitHub repo, opens the interactive treemap
 ```
