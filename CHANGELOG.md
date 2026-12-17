@@ -1,0 +1,27 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-17
+
+### Added
+
+- `repoweight scan`: weighs every file in tokens and prints a terminal report with context-window fit (8K to 2M),
+  categories, heaviest directories and files, and a diet summary.
+- Dependency-free token estimator calibrated against tiktoken `o200k_base` (about 5% per repo), plus `--exact` with tiktoken.
+- Noise detection: lockfiles, minified bundles and source maps, generated code, vendored code, snapshots, fixtures,
+  large data files, SVG assets, big changelogs and bundled license text.
+- Interactive, self-contained HTML treemap (`--html`, `--open`) with zoom, hover details, category and language
+  colors, and a "hide noise" view.
+- `repoweight diet`: ignore rules for Cursor, Aider, Gemini CLI (gitignore syntax) and Claude Code
+  (`permissions.deny`), with idempotent `--write` that merges into existing files.
+- `repoweight pack`: budget-aware context packing ranked by docs, entry points, references and git churn,
+  in Markdown or XML.
+- Remote targets: GitHub URLs and `gh:owner/repo` are shallow-cloned to a temp dir.
+- `--json` output and `--fail-above` for CI, plus a composite GitHub Action.
+
+[Unreleased]: https://github.com/metraflaxtech-png/repoweight/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/metraflaxtech-png/repoweight/releases/tag/v0.1.0

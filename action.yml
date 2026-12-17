@@ -1,0 +1,47 @@
+name: repoweight
+description: Weigh your repo in LLM tokens, fail when it is too heavy for AI coding agents, and post a report to the job summary.
+author: Sangram More
+branding:
+  icon: bar-chart-2
+  color: blue
+inputs:
+  path:
+    description: Directory to scan
+    default: "."
+  fail-above:
+    description: Fail if the repo is heavier than this many tokens after the diet (for example 400k). Empty means never fail.
+    default: ""
+  args:
+    description: Extra arguments for repoweight scan
+    default: ""
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install repoweight
+      shell: bash
+      run: python -m pip install --quiet "${{ github.action_path }}"
+    - name: Weigh the repo
+      shell: bash
+      env:
+        RW_PATH: ${{ inputs.path }}
+        RW_FAIL: ${{ inputs.fail-above }}
+        RW_ARGS: ${{ inputs.args }}
+      run: |
+        set -o pipefail
+        extra=()
+        if [ -n "$RW_FAIL" ]; then extra+=(--fail-above "$RW_FAIL"); fi
+        status=0
+        python -m repoweight scan "$RW_PATH" --color never $RW_ARGS "${extra[@]}" > repoweight-report.txt || status=$?
+        cat repoweight-report.txt
+        {
+          echo "### repoweight"
+          echo
+          echo '```'
+          cat repoweight-report.txt
+          echo '```'
+        } >> "$GITHUB_STEP_SUMMARY"
+        rm -f repoweight-report.txt
+        exit $status

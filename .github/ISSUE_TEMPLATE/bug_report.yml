@@ -1,0 +1,27 @@
+name: Bug report
+description: Something is wrong or crashes
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you run, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and output
+      description: The exact command and its output. Remove anything private.
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: repoweight version
+      placeholder: "repoweight --version"
+  - type: input
+    id: env
+    attributes:
+      label: OS and Python version
+      placeholder: "macOS 15, Python 3.12"
