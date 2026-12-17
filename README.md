@@ -102,7 +102,7 @@ Fail the build when the repo gets too heavy for your agents, and get a report in
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: metraflaxtech-png/repoweight@v0.1.0
+- uses: metraflaxtech-png/repoweight@v0.1.1
   with:
     fail-above: 400k   # tokens after the diet
 ```
