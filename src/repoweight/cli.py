@@ -18,7 +18,7 @@ from .scan import RemoteCheckout, RepoStat, is_remote, scan
 from .tokens import get_counter
 from .windows import human, parse_tokens, windows_with
 
-COMMANDS = ("scan", "diet", "pack")
+COMMANDS = ("scan", "diet", "pack", "badge")
 
 
 def _add_common(p: argparse.ArgumentParser) -> None:
@@ -90,6 +90,13 @@ def build_parser() -> argparse.ArgumentParser:
         metavar="TOOLS",
         help="comma-separated: cursor,aider,gemini,codeium,continue,claude. Merges into existing files.",
     )
+
+    b = sub.add_parser("badge", help="write a token weight SVG badge")
+    _add_common(b)
+    b.add_argument(
+        "-o", "--output", default="repoweight.svg", help="output SVG path (default: repoweight.svg)"
+    )
+    b.add_argument("--total", action="store_true", help="show raw tokens instead of tokens after the diet")
 
     p = sub.add_parser("pack", help="pack the most useful files into one prompt under a budget")
     _add_common(p)
@@ -223,6 +230,16 @@ def cmd_diet(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_badge(args: argparse.Namespace) -> int:
+    from .badge import render_badge
+
+    with _target(args.target) as (path, name, source):
+        repo = _scan(args, path, name, source)
+        tokens = repo.tokens if args.total else repo.tokens - saved(build_rules(repo, args.min_rule))
+    Path(args.output).write_text(render_badge(tokens), encoding="utf-8")
+    return 0
+
+
 def cmd_pack(args: argparse.Namespace) -> int:
     from .pack import pack
 
@@ -254,7 +271,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 reconf(encoding="utf-8")
     args = build_parser().parse_args(argv)
     try:
-        return {"scan": cmd_scan, "diet": cmd_diet, "pack": cmd_pack}[args.command](args)
+        return {"scan": cmd_scan, "diet": cmd_diet, "pack": cmd_pack, "badge": cmd_badge}[args.command](args)
     except (FileNotFoundError, NotADirectoryError, RuntimeError, ImportError, ValueError) as exc:
         print(f"repoweight: {exc}", file=sys.stderr)
         return 2

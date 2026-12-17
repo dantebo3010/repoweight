@@ -80,6 +80,11 @@ repoweight: 10 rules hide 778K tokens (2.04M -> 1.26M)
 | Claude Code | `.claude/settings.json` | `permissions.deny` entries such as `Read(./pnpm-lock.yaml)` |
 | Anything else | stdout | `repoweight diet --format gitignore|claude|json` |
 
+## Create a badge
+
+`repoweight badge . -o repoweight.svg` writes a self-contained SVG showing tokens after the diet.
+Use `--total` to show the raw token count instead.
+
 ## Pack the right files for a budget
 
 ```bash
@@ -139,6 +144,7 @@ repoweight works alongside these tools: run `repoweight diet` first and the pack
 repoweight [scan] [TARGET] [--open] [--html FILE] [--json] [--top N] [--window 64k]
                            [--fail-above TOKENS] [--exact] [--exclude GLOB] [--no-git]
 repoweight diet [TARGET] [--format gitignore|cursor|aider|gemini|codeium|continue|claude|json] [--write cursor,aider,gemini,codeium,continue,claude]
+repoweight badge [TARGET] [-o FILE] [--total]
 repoweight pack [TARGET] [--budget 100k] [--format markdown|xml] [--tests] [-o FILE]
 ```
 
