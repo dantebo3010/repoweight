@@ -5,15 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-17
+
 ### Added
 
-- Add a self-contained SVG token weight badge command.
-- Detect additional Swift, Terraform, R, Julia and Paket lockfiles and generated .NET files.
-- Support Windsurf and Continue ignore files in `diet --write`.
+- Add a self-contained SVG token weight badge command (`repoweight badge`). Thanks @laozhej ([#10](https://github.com/metraflaxtech-png/repoweight/pull/10)).
+- Detect additional Swift, Terraform, R, Julia and Paket lockfiles and generated .NET files. Thanks @laozhej ([#8](https://github.com/metraflaxtech-png/repoweight/pull/8)).
+- Support Windsurf and Continue ignore files in `diet --write`. Thanks @laozhej ([#9](https://github.com/metraflaxtech-png/repoweight/pull/9)).
 
 ### Fixed
 
-- Add keyboard navigation and focus indicators to the HTML treemap.
+- Add keyboard navigation and focus indicators to the HTML treemap. Thanks @laozhej ([#11](https://github.com/metraflaxtech-png/repoweight/pull/11)).
 
 ## [0.1.0] - 2026-12-17
 
@@ -33,5 +35,6 @@ All notable changes to this project are documented here. The format follows
 - Remote targets: GitHub URLs and `gh:owner/repo` are shallow-cloned to a temp dir.
 - `--json` output and `--fail-above` for CI, plus a composite GitHub Action.
 
-[Unreleased]: https://github.com/metraflaxtech-png/repoweight/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/metraflaxtech-png/repoweight/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/metraflaxtech-png/repoweight/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/metraflaxtech-png/repoweight/releases/tag/v0.1.0
