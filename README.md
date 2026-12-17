@@ -45,8 +45,6 @@ repoweight .                        # weigh the current repo
 repoweight gh:pallets/flask --open  # any GitHub repo, opens the interactive treemap
 ```
 
-A PyPI release is coming; for now, install from GitHub as shown above.
-
 ## The treemap
 
 `repoweight . --open` writes a single self-contained HTML file (no CDN, works offline) and opens it.
