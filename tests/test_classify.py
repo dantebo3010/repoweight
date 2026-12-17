@@ -106,3 +106,15 @@ def test_license_noise_only_when_big():
 )
 def test_language_of(path, lang):
     assert language_of(path) == lang
+
+
+@pytest.mark.parametrize(
+    "path", ["Package.resolved", ".terraform.lock.hcl", "renv.lock", "Manifest.toml", "paket.lock"]
+)
+def test_additional_lockfiles(path):
+    assert classify(path).noise == "lockfile"
+
+
+@pytest.mark.parametrize("path", ["src/Model.g.cs", "src/Form.Designer.vb"])
+def test_additional_generated_files(path):
+    assert classify(path).noise == "generated"
