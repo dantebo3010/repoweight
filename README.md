@@ -94,7 +94,7 @@ greedily and checks the rendered output against the budget, so a 32K local model
 Fail the build when the repo gets too heavy for your agents, and get a report in the job summary:
 
 ```yaml
-- uses: actions/checkout@v4
+- uses: actions/checkout@v7
 - uses: metraflaxtech-png/repoweight@v0.1.0
   with:
     fail-above: 400k   # tokens after the diet
