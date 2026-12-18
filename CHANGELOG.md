@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Add Context Diff for Git refs with token attribution, rule provenance, CI budgets, JSON, and an offline HTML report.
+
 ## [0.1.1] - 2026-12-17
 
 ### Added

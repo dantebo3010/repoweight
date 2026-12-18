@@ -38,6 +38,23 @@ jobs:
       - name: Smoke test on this repo
         run: repoweight . --top 5 --fail-above 2M
 
+  context-diff-wheel:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+      - name: Build and install the wheel in a clean environment
+        run: |
+          python -m pip wheel . --no-deps --wheel-dir dist
+          python -m venv "$RUNNER_TEMP/repoweight-wheel"
+          "$RUNNER_TEMP/repoweight-wheel/bin/python" -m pip install --no-index dist/*.whl
+          cd "$RUNNER_TEMP"
+          repoweight-wheel/bin/repoweight diff --demo --json --html context-diff.html > context-diff.json
+          python -c 'import json; d = json.load(open("context-diff.json")); assert d["delta"] == sum(x["delta"] for x in d["changes"])'
+          test -s context-diff.html
+
   exact:
     runs-on: ubuntu-latest
     steps:
