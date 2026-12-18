@@ -4,7 +4,7 @@
 
 **See how much your repo weighs in LLM tokens, what's wasting context, and how to fit it into any context window.**
 
-One command. An interactive treemap. Ignore rules for Claude Code, Cursor, Aider and Gemini CLI.
+One command. An interactive treemap. Explain how a PR changes agent context with Context Diff. Generate ignore rules for Claude Code, Cursor, Aider and Gemini CLI.
 Zero dependencies, no API keys, nothing leaves your machine.
 
 [![CI](https://github.com/metraflaxtech-png/repoweight/actions/workflows/ci.yml/badge.svg)](https://github.com/metraflaxtech-png/repoweight/actions/workflows/ci.yml)
@@ -13,7 +13,7 @@ Zero dependencies, no API keys, nothing leaves your machine.
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 [**Live demo: the vite repo as a token treemap**](https://metraflaxtech-png.github.io/repoweight/) ·
-[Quickstart](#30-second-quickstart) · [How it works](#how-it-works) · [GitHub Action](#use-it-in-ci)
+[Quickstart](#30-second-quickstart) · [Context Diff](#context-diff) · [How it works](#how-it-works) · [GitHub Action](#use-it-in-ci)
 
 <img src="docs/assets/demo.gif" alt="repoweight scanning the vite repository in a terminal: 2.04M tokens, context-fit bars for 8K to 2M windows, heaviest files, and a diet that cuts 38%" width="760">
 
@@ -44,6 +44,61 @@ pipx install repoweight   # or: pip install repoweight
 repoweight .                        # weigh the current repo
 repoweight gh:pallets/flask --open  # any GitHub repo, opens the interactive treemap
 ```
+
+## Context Diff
+
+Find which files or ignore rules changed the context an agent could read between two commits.
+Get a signed change map, before/after counts and file evidence in one standalone report.
+
+![Context Diff on Flask: most of the token growth came from uv.lock](docs/assets/context-diff.svg)
+
+```sh
+# From a checkout of this branch; the published 0.1.1 package does not include diff.
+pip install .
+repoweight diff --demo --html context-diff.html
+```
+
+The bundled demo is the actual Flask 3.1.2 → 3.1.3 comparison. Open `context-diff.html`,
+select `uv.lock`, then inspect its contribution in the evidence panel.
+[Report source](docs/examples/context-diff.html) · [Design](docs/context-diff-design.md)
+
+```text
+CONTEXT DIFF  2c1b30d0 → 22d92470  ·  gitignore
+403,056 → 463,955 tokens (+60,899)  ·  estimated, about ±5%
+Content / paths +60,899  ·  Scope +0
+   +60,375  edit      "uv.lock"
+    +1,001  add       "docs/gevent.rst"
+      -577  edit      "docs/deploying/eventlet.rst"
+```
+
+For a PR, fetch both Git refs and run:
+
+```sh
+repoweight diff origin/main HEAD --merge-base --profile cursor --fail-above-delta 20k --html context-diff.html
+```
+
+`--json` exports a versioned report. Exit code **1** means growth exceeded the requested budget;
+**2** means the comparison could not be made. For a file-list comparison, pass
+`--base-manifest` and/or `--head-manifest` with JSON arrays of repo-relative paths.
+`--profile tracked` ignores no files; `gitignore` uses committed nested rules,
+and `cursor`, `aider` and `gemini` add the corresponding root rule file. These are
+explicit Git-style models, not reproductions of agent internals. Counts exclude binaries,
+symlinks, submodules and files over 4 MB. They are sums of file token counts, not actual
+model requests. Use `--exact` with `pip install '.[exact]'` for exact per-file tokenizer counts.
+
+<details>
+<summary>Reproduce the sample measurements</summary>
+
+Run `repoweight diff --repo PATH BASE HEAD --profile gitignore --json` against a
+clone of each repo. Both refs must be present. The default estimator gives:
+
+| Repo and tags | Base commit | Head commit | Base tokens | Head tokens | Delta |
+| --- | --- | --- | ---: | ---: | ---: |
+| [Flask](https://github.com/pallets/flask) 3.1.2 → 3.1.3 | `2c1b30d0503cfb064f1cb252e6614a06915a362a` | `22d924701a6ae2e4cd01e9a15bbaf3946094af65` | 403,056 | 463,955 | +60,899 |
+| [Click](https://github.com/pallets/click) 8.3.0 → 8.3.3 | `00fadb8904387158ce6e9aa1573be770446895c1` | `c06d2d0a6aee6bcc50bd8257be2a4a592f4e75d0` | 315,733 | 382,833 | +67,100 |
+| [HTTPX](https://github.com/encode/httpx) 0.27.2 → 0.28.1 | `609df7ecc0f7cb10a1c998aa9c269bba77337c5f` | `26d48e0634e6ee9cdc0533996db289ce4b430177` | 275,880 | 272,887 | −2,993 |
+
+</details>
 
 ## The treemap
 

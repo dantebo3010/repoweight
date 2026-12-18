@@ -18,7 +18,7 @@ from .scan import RemoteCheckout, RepoStat, is_remote, scan
 from .tokens import get_counter
 from .windows import human, parse_tokens, windows_with
 
-COMMANDS = ("scan", "diet", "pack", "badge")
+COMMANDS = ("scan", "diet", "pack", "badge", "diff")
 
 
 def _add_common(p: argparse.ArgumentParser) -> None:
@@ -110,6 +110,27 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--format", choices=("markdown", "xml"), default="markdown")
     p.add_argument("--tests", action="store_true", help="allow test files in the pack")
     p.add_argument("-o", "--output", default=None, help="write to FILE instead of stdout")
+    diff = sub.add_parser("diff", help="explain context growth between two Git commits")
+    diff.add_argument("base", nargs="?", help="base commit, tag or branch")
+    diff.add_argument("head", nargs="?", default="HEAD", help="head commit (default: HEAD)")
+    diff.add_argument("--repo", type=Path, default=Path("."), help="local Git repo")
+    diff.add_argument(
+        "--profile",
+        choices=("tracked", "gitignore", "cursor", "aider", "gemini"),
+        default="gitignore",
+        help="committed rule profile",
+    )
+    diff.add_argument("--merge-base", action="store_true", help="compare from the common ancestor")
+    diff.add_argument("--base-manifest", type=Path, help="JSON array of base paths to count")
+    diff.add_argument("--head-manifest", type=Path, help="JSON array of head paths to count")
+    diff.add_argument("--exact", action="store_true", help="use the optional exact tokenizer")
+    diff.add_argument("--json", action="store_true", help="print the versioned JSON report")
+    diff.add_argument("--html", type=Path, help="write an interactive offline report")
+    diff.add_argument("--demo", action="store_true", help="show the bundled real example without Git access")
+    diff.add_argument("--top", type=int, default=12, help="maximum terminal rows")
+    diff.add_argument(
+        "--fail-above-delta", type=parse_tokens, help="exit 1 if measured growth exceeds this limit"
+    )
     return parser
 
 
@@ -260,6 +281,45 @@ def cmd_pack(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_diff(args: argparse.Namespace) -> int:
+    from importlib.resources import files
+
+    from .contextdiff import compare, load_manifest
+    from .contextreport import html, terminal
+
+    title = "Context Diff"
+    if args.demo:
+        if args.base is not None or args.base_manifest or args.head_manifest or args.exact or args.merge_base:
+            raise ValueError("--demo uses pinned commits and fixed measurement settings")
+        resource = files("repoweight").joinpath("examples", "context-demo.json")
+        report = json.loads(resource.read_text(encoding="utf-8"))
+        title = "Flask · release comparison"
+        report["threshold"] = args.fail_above_delta
+        report["over_budget"] = args.fail_above_delta is not None and report["delta"] > args.fail_above_delta
+    else:
+        if not args.base:
+            raise ValueError("provide BASE [HEAD], or use --demo")
+        counter, label = get_counter(args.exact)
+        report = compare(
+            args.repo,
+            args.base,
+            args.head,
+            counter,
+            label,
+            profile=args.profile,
+            base_manifest=load_manifest(args.base_manifest),
+            head_manifest=load_manifest(args.head_manifest),
+            merge_base=args.merge_base,
+            threshold=args.fail_above_delta,
+        )
+        title = args.repo.resolve().name
+    if args.html:
+        args.html.write_text(html(report, title), encoding="utf-8")
+        print(f"Wrote {args.html}", file=sys.stderr)
+    print(json.dumps(report, indent=2) if args.json else terminal(report, max(0, args.top)))
+    return int(report["over_budget"])
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv or (argv[0] not in COMMANDS and argv[0] not in ("-h", "--help", "--version")):
@@ -271,7 +331,9 @@ def main(argv: Sequence[str] | None = None) -> int:
                 reconf(encoding="utf-8")
     args = build_parser().parse_args(argv)
     try:
-        return {"scan": cmd_scan, "diet": cmd_diet, "pack": cmd_pack, "badge": cmd_badge}[args.command](args)
+        return {"scan": cmd_scan, "diet": cmd_diet, "pack": cmd_pack, "badge": cmd_badge, "diff": cmd_diff}[
+            args.command
+        ](args)
     except (FileNotFoundError, NotADirectoryError, RuntimeError, ImportError, ValueError) as exc:
         print(f"repoweight: {exc}", file=sys.stderr)
         return 2
