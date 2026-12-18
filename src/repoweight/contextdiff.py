@@ -54,6 +54,7 @@ class File:
     bytes: int
     category: str
     language: str
+    noise_reason: str | None
     tokens: int
     scope: str
     skip: str | None
@@ -255,7 +256,16 @@ def _files(
             chars=weight.chars,
         )
         result[path] = File(
-            path, entry.oid, entry.size, cat.category, cat.language, weight.tokens, scope, weight.skip, rule
+            path=path,
+            oid=entry.oid,
+            bytes=entry.size,
+            category=cat.category,
+            language=cat.language,
+            noise_reason=cat.noise,
+            tokens=weight.tokens,
+            scope=scope,
+            skip=weight.skip,
+            rule=rule,
         )
     return result
 

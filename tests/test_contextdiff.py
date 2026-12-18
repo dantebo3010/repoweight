@@ -165,3 +165,26 @@ def test_json_cli_gate_and_serialization(repo, tmp_path, capsys):
     assert "Change map" in page.read_text()
     assert "</script><img" not in html(report, title="</script><img onerror=alert(1)>")
     assert r"\u003c/script\u003e" in html(report, title="</script>")
+
+
+def test_noise_reason_preserved_for_changed_lockfile(repo):
+    write(repo, "uv.lock", "old dependency pin")
+    base = commit(repo, "old lock")
+    write(repo, "uv.lock", "old dependency pin plus another entry")
+    head = commit(repo, "updated lock")
+    report = run(repo, base, head)
+    row = report["changes"][0]
+    assert row["delta"] == 3
+    assert row["before"]["noise_reason"] == row["after"]["noise_reason"] == "lockfile"
+    assert row["after"]["category"] == "noise"
+
+
+def test_bundled_demo_preserves_lockfile_evidence():
+    from importlib.resources import files
+
+    raw = files("repoweight").joinpath("examples", "context-demo.json").read_text(encoding="utf-8")
+    demo = json.loads(raw)
+    lock = next(row for row in demo["changes"] if row["path"] == "uv.lock")
+    assert lock["after"]["noise_reason"] == "lockfile"
+    assert lock["delta"] == 60_375
+    assert demo["delta"] == 60_899
