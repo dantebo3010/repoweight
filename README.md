@@ -53,10 +53,10 @@ Get a signed change map, before/after counts and file evidence in one standalone
 ![Context Diff on Flask: most of the token growth came from uv.lock](docs/assets/context-diff.svg)
 
 ```sh
-# From a checkout of this branch; the published 0.1.1 package does not include diff.
-pip install .
 repoweight diff --demo --html context-diff.html
 ```
+
+Context Diff requires repoweight 0.2.0 or newer. To try it from a checkout, run `pip install .` first.
 
 The bundled demo is the actual Flask 3.1.2 → 3.1.3 comparison. Open `context-diff.html`,
 select `uv.lock`, then inspect its contribution in the evidence panel.

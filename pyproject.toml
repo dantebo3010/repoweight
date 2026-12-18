@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "repoweight"
-version = "0.1.1"
+version = "0.2.0"
 description = "See how much your repo weighs in LLM tokens, what's wasting context, and how to fit it in any context window."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Sangram More", email = "metraflax.tech@gmail.com" }]
 requires-python = ">=3.10"
 dependencies = []
-keywords = ["llm", "tokens", "context-window", "claude-code", "cursor", "codex", "aider", "ai-agents", "treemap", "developer-tools"]
+keywords = ["llm", "tokens", "context-window", "context-diff", "ai-agents", "treemap", "developer-tools"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Environment :: Console",

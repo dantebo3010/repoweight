@@ -5,9 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-18
+
 ### Added
 
-- Add Context Diff for Git refs with token attribution, rule provenance, CI budgets, JSON, and an offline HTML report.
+- Compare two Git refs with `repoweight diff`. See how file edits, moves and ignore rules changed the token count, with before/after evidence in a standalone HTML report.
+- Export the diff as JSON or enforce a growth budget in CI with `--fail-above-delta`.
+- Run `repoweight diff --demo --html context-diff.html` for a bundled Flask comparison. The report flags lockfiles and other noise.
 
 ## [0.1.1] - 2026-12-17
 
@@ -39,6 +43,7 @@ All notable changes to this project are documented here. The format follows
 - Remote targets: GitHub URLs and `gh:owner/repo` are shallow-cloned to a temp dir.
 - `--json` output and `--fail-above` for CI, plus a composite GitHub Action.
 
-[Unreleased]: https://github.com/metraflaxtech-png/repoweight/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/metraflaxtech-png/repoweight/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/metraflaxtech-png/repoweight/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/metraflaxtech-png/repoweight/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/metraflaxtech-png/repoweight/releases/tag/v0.1.0
