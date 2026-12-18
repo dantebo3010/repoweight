@@ -54,8 +54,8 @@ PAGE = r"""<!doctype html>
 :root{color-scheme:dark;--bg:#10151a;--panel:#171f26;--line:#32414b;--muted:#a9b9bf;--ink:#f2f7f4;--lime:#d9f68e;--add:#ffac91;--cut:#79d9ce;--mono:ui-monospace,Consolas,monospace}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 88% 0%,#26352f 0,transparent 45%),var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}main{width:min(1120px,100% - 36px);margin:auto}header{padding:64px 0 30px}.eyebrow,.caps{font:12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--lime)}h1{font-size:clamp(2.8rem,8vw,6.4rem);line-height:.93;letter-spacing:-.085em;margin:13px 0 17px}h2{font-size:1.1rem;margin:0 0 12px}p{color:var(--muted);margin:0 0 15px}code,output{font-family:var(--mono);overflow-wrap:anywhere}
 .summary{display:grid;grid-template-columns:1.45fr repeat(3,1fr);border:1px solid var(--line);border-radius:16px;overflow:hidden}.metric{padding:16px 20px;background:#172027;border-right:1px solid var(--line);min-width:0}.metric:last-child{border:0}.metric strong{display:block;font:650 clamp(1.05rem,3vw,2.05rem)/1.2 var(--mono);margin:7px 0 5px}.metric small{color:var(--muted)}.metric:first-child{background:var(--lime);color:#182216}.metric:first-child small,.metric:first-child .caps{color:#324121}.context{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 24px;color:var(--muted);font-size:.85rem}
-.workspace{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}input,select,button{font:inherit;color:inherit;background:#10181d;border:1px solid #506673;border-radius:7px;padding:7px 10px}input{flex:1;min-width:120px}button{cursor:pointer}:focus-visible{outline:2px solid var(--lime);outline-offset:2px}.row{width:100%;margin-top:5px;text-align:left;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(62px,.65fr) 77px;gap:8px;align-items:center}.row:hover,.row[aria-pressed=true]{background:#293837;border-color:#849d75}.row code{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;font-size:12px}.row b{text-align:right;font:12px var(--mono)}.track{position:relative;height:12px;border-radius:3px;background:linear-gradient(90deg,#243132 49%,#63818a 49%,#63818a 51%,#332b2b 51%)}.bar{position:absolute;height:100%;width:var(--size);display:block;background:var(--add);left:50%;border-radius:2px}.bar.cut{background:var(--cut);left:auto;right:50%}.growth{color:var(--add)}.cut{color:var(--cut)}.status{font-size:.86rem;color:var(--muted);margin:9px 0 0}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.detail-grid section{padding:10px;border:1px solid var(--line);border-radius:9px;min-width:0}.detail-grid p{font-size:.83rem;margin:8px 0 0;overflow-wrap:anywhere}#evidence{position:sticky;top:12px;align-self:start}footer{margin:25px 0 40px;color:var(--muted);font-size:.85rem}summary{cursor:pointer}a{color:var(--lime)}
-@media(max-width:740px){header{padding-top:36px}.summary{grid-template-columns:1fr 1fr}.metric{border-bottom:1px solid var(--line)}.workspace{grid-template-columns:1fr}#evidence{position:static;grid-row:1}.row{min-height:40px}.metric{padding:12px}}@media(prefers-reduced-motion:no-preference){.row{transition:background .12s}}
+.workspace{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}input,select,button{font:inherit;color:inherit;background:#10181d;border:1px solid #506673;border-radius:7px;padding:7px 10px}input{flex:1;min-width:120px}button{cursor:pointer}:focus-visible{outline:2px solid var(--lime);outline-offset:2px}.row{width:100%;margin-top:5px;text-align:left;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(62px,.65fr) 77px;gap:8px;align-items:center}.row:hover,.row[aria-pressed=true]{background:#293837;border-color:#849d75}.row code{grid-area:path;white-space:normal;overflow-wrap:anywhere;min-width:0;font-size:12px}.row b{grid-area:delta;text-align:right;font:12px var(--mono)}.row{grid-template-areas:"path bar delta"}.row .track{grid-area:bar}.track{position:relative;height:12px;border-radius:3px;background:linear-gradient(90deg,#243132 49%,#63818a 49%,#63818a 51%,#332b2b 51%)}.bar{position:absolute;height:100%;width:var(--size);display:block;background:var(--add);left:50%;border-radius:2px}.bar.cut{background:var(--cut);left:auto;right:50%}.growth{color:var(--add)}.cut{color:var(--cut)}.status{font-size:.86rem;color:var(--muted);margin:9px 0 0}.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.detail-grid section{padding:10px;border:1px solid var(--line);border-radius:9px;min-width:0}.detail-grid p{font-size:.83rem;margin:8px 0 0;overflow-wrap:anywhere}#chosen{margin-top:5px;overflow-wrap:anywhere}.tag{display:inline-block;margin:0 0 9px;padding:4px 9px;border:1px solid #82795a;border-radius:6px;background:#2c2920;color:#f2d998;font:12px var(--mono)}.tag[hidden]{display:none}#reason{color:var(--ink);overflow-wrap:anywhere}#evidence{position:sticky;top:12px;align-self:start}footer{margin:25px 0 40px;color:var(--muted);font-size:.85rem}summary{cursor:pointer}a{color:var(--lime)}
+@media(max-width:740px){header{padding-top:36px}.summary{grid-template-columns:1fr 1fr}.metric{border-bottom:1px solid var(--line)}.workspace{grid-template-columns:1fr}#evidence{position:static;grid-row:1}.row{min-height:40px}.metric{padding:12px}}@media(max-width:480px){.row{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"path delta" "bar bar";gap:5px 10px}.row code{font-size:13px}.row .track{height:8px}.detail-grid{grid-template-columns:minmax(0,1fr)}.panel{padding:13px}}@media(prefers-reduced-motion:no-preference){.row{transition:background .12s}}
 </style></head><body><main>
 <header><div class="eyebrow">REPOWEIGHT / CONTEXT LAB</div><h1>Context Diff</h1>
 <p>What changed in the files available to your agent, and why.</p></header>
@@ -66,7 +66,7 @@ PAGE = r"""<!doctype html>
 <select id="mode" aria-label="Filter change type"><option value="all">All changes</option><option value="growth">Growth</option><option value="cuts">Reductions</option><option value="scope">Scope changes</option></select></div>
 <div id="rows" aria-label="Files with changed context"></div><div class="status" id="status" role="status"></div>
 <button id="more" type="button" hidden>Show 80 more</button></section>
-<section class="panel" id="evidence" aria-label="Selected file details" tabindex="-1"><div class="caps">File evidence</div><h2 id="chosen"></h2><p id="explain"></p><div id="sides" class="detail-grid"></div></section></div>
+<section class="panel" id="evidence" aria-label="Selected file details" tabindex="-1"><div class="caps">File evidence</div><h2 id="chosen"></h2><span id="classification" class="tag" hidden></span><p id="reason"></p><p id="explain"></p><div id="sides" class="detail-grid"></div></section></div>
 <footer><details><summary>Coverage and counting method</summary><p id="coverage"></p></details></footer>
 <noscript>This offline report needs JavaScript for filtering. Use the JSON or terminal output for a script-free view.</noscript>
 <script id="metrics" type="application/json">__CONTEXT_DIFF_DATA__</script>
@@ -104,11 +104,42 @@ const rows=byId('rows');
 const scale=data.changes.reduce((max,r)=>Math.max(max,Math.abs(r.delta)),1);
 const media=matchMedia('(max-width:740px)');
 let selected=-1,limit=80;
+function why(row){
+  const old=row.before, next=row.after;
+  const subject=(next??old)?.noise_reason==='lockfile'?'The dependency lockfile':'This file';
+  const rule=next?.rule??old?.rule;
+  const ruleRef=rule?' ('+rule.file+':'+rule.line+')':'';
+  const was=old?.scope==='included', is=next?.scope==='included';
+  const byteChange=old&&next?next.bytes-old.bytes:0;
+  const sizeClue=byteChange?' by '+fmt(Math.abs(byteChange))+' bytes':'';
+  const changed=old&&next&&old.oid!==next.oid;
+  const weight=old&&next?next.tokens-old.tokens:0;
+  const content=byteChange>0?'grew'+sizeClue:byteChange<0?'shrunk'+sizeClue:
+    weight!==0?'changed without changing byte size':'changed without changing the token count';
+  if(!old)return subject+' was added'+(!is?' outside the measured scope.':next.skip?' but is not measured.':' to the measured scope.');
+  if(!next)return subject+' was removed'+(!was?' from outside the measured scope.':' from the measured scope.');
+  let details=[];
+  if(row.kind==='rename')details.push('Moved from '+old.path+' to '+next.path+'.');
+  if(was!==is){
+    const cause=rule?' because its ignore rule changed or matched a different path'+ruleRef:
+      ' because its manifest membership changed';
+    details.push(subject+(is?' entered':' left')+' the measured scope'+cause+'.');
+  }
+  if(old.skip!==next.skip)details.push('Measurement changed: '+(old.skip??'counted as text')+' → '+(next.skip??'counted as text')+'.');
+  if(changed)details.push(subject+' '+content+'.');
+  if(!details.length&&old.rule?.pattern!==next.rule?.pattern)details.push('Matched ignore pattern changed'+ruleRef+'; it is still outside the measured scope.');
+  return details.join(' ')||'No change to the measured context for this path.';
+}
 function show(idx,move=false){
   const row=data.changes[idx];
   selected=idx;
   for(const button of rows.querySelectorAll('button')) button.setAttribute('aria-pressed',Number(button.dataset.index)===idx);
   byId('chosen').textContent=row?row.path:'No matching files';
+  const file=row?.after??row?.before;
+  const label=byId('classification');
+  label.hidden=!file;
+  label.textContent=file?(file.category==='noise'?'Noise'+(file.noise_reason?' · '+file.noise_reason:''):file.category):'';
+  byId('reason').textContent=row?why(row):'';
   byId('explain').textContent=row?row.kind+' · '+signed(row.delta)+' tokens ('+signed(row.content_delta)
     +' content / '+signed(row.scope_delta)+' scope)':'Change the filter to inspect another file.';
   byId('sides').replaceChildren();
@@ -119,7 +150,7 @@ function show(idx,move=false){
     else{
       side.append(make('p',file.path),make('p',fmt(file.counted_tokens)+' counted / '+fmt(file.tokens)+' measured'),
         make('p',file.scope+(file.skip?' · '+file.skip:'')));
-      if(file.rule)side.append(make('p',file.rule.file+':'+file.rule.line+'  '+file.rule.pattern));
+      if(file.rule)side.append(make('p','Ignored by '+file.rule.file+':'+file.rule.line+'  '+file.rule.pattern));
     }
     byId('sides').append(side);
   }

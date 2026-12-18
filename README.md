@@ -4,7 +4,7 @@
 
 **See how much your repo weighs in LLM tokens, what's wasting context, and how to fit it into any context window.**
 
-One command. An interactive treemap. Explain how a PR changes agent context with Context Diff. Generate ignore rules for Claude Code, Cursor, Aider and Gemini CLI.
+Scan a repo, compare two commits, and write ignore rules for coding agents.
 Zero dependencies, no API keys, nothing leaves your machine.
 
 [![CI](https://github.com/metraflaxtech-png/repoweight/actions/workflows/ci.yml/badge.svg)](https://github.com/metraflaxtech-png/repoweight/actions/workflows/ci.yml)
@@ -12,7 +12,7 @@ Zero dependencies, no API keys, nothing leaves your machine.
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-[**Live demo: the vite repo as a token treemap**](https://metraflaxtech-png.github.io/repoweight/) ·
+[**Live Context Diff**](https://metraflaxtech-png.github.io/repoweight/examples/context-diff.html) · [Vite treemap](https://metraflaxtech-png.github.io/repoweight/) ·
 [Quickstart](#30-second-quickstart) · [Context Diff](#context-diff) · [How it works](#how-it-works) · [GitHub Action](#use-it-in-ci)
 
 <img src="docs/assets/demo.gif" alt="repoweight scanning the vite repository in a terminal: 2.04M tokens, context-fit bars for 8K to 2M windows, heaviest files, and a diet that cuts 38%" width="760">
@@ -60,7 +60,7 @@ repoweight diff --demo --html context-diff.html
 
 The bundled demo is the actual Flask 3.1.2 → 3.1.3 comparison. Open `context-diff.html`,
 select `uv.lock`, then inspect its contribution in the evidence panel.
-[Report source](docs/examples/context-diff.html) · [Design](docs/context-diff-design.md)
+[Try the live Context Diff report](https://metraflaxtech-png.github.io/repoweight/examples/context-diff.html) · [Design](docs/context-diff-design.md)
 
 ```text
 CONTEXT DIFF  2c1b30d0 → 22d92470  ·  gitignore
@@ -81,7 +81,7 @@ repoweight diff origin/main HEAD --merge-base --profile cursor --fail-above-delt
 **2** means the comparison could not be made. For a file-list comparison, pass
 `--base-manifest` and/or `--head-manifest` with JSON arrays of repo-relative paths.
 `--profile tracked` ignores no files; `gitignore` uses committed nested rules,
-and `cursor`, `aider` and `gemini` add the corresponding root rule file. These are
+and the agent-specific profiles add their root ignore file (see `repoweight diff --help`). These are
 explicit Git-style models, not reproductions of agent internals. Counts exclude binaries,
 symlinks, submodules and files over 4 MB. They are sums of file token counts, not actual
 model requests. Use `--exact` with `pip install '.[exact]'` for exact per-file tokenizer counts.
@@ -109,7 +109,8 @@ category and language colors, and press **Hide noise** to see the repo your agen
 <img src="docs/assets/treemap.png" alt="Interactive token treemap of the vite repository, colored by category, with the context-fit panel and diet rules in the sidebar" width="100%">
 
 Try it live: [vite](https://metraflaxtech-png.github.io/repoweight/) (2M tokens) ·
-[flask](https://metraflaxtech-png.github.io/repoweight/examples/flask.html) (416K tokens).
+[flask](https://metraflaxtech-png.github.io/repoweight/examples/flask.html) (416K tokens) ·
+[Context Diff](https://metraflaxtech-png.github.io/repoweight/examples/context-diff.html) (Flask 3.1.2 → 3.1.3).
 
 ## Put your repo on a diet
 
@@ -123,15 +124,11 @@ repoweight: 10 rules hide 778K tokens (2.04M -> 1.26M)
 `diet` groups noise into as few rules as it can (`*.svg`, `__snapshots__/`, `/pnpm-lock.yaml`) and
 **merges** them into existing files without touching your other settings. Running it twice changes nothing.
 
-| Tool | Target | Format |
+| What to write | Target | Format |
 | --- | --- | --- |
-| Cursor | `.cursorignore` | gitignore syntax |
-| Aider | `.aiderignore` | gitignore syntax |
-| Gemini CLI | `.geminiignore` | gitignore syntax |
-| Windsurf / Codeium | `.codeiumignore` | gitignore syntax |
-| Continue | `.continueignore` | gitignore syntax |
-| Claude Code | `.claude/settings.json` | `permissions.deny` entries such as `Read(./pnpm-lock.yaml)` |
-| Anything else | stdout | `repoweight diet --format gitignore|claude|json` |
+| Agent ignore files | `.cursorignore`, `.aiderignore`, `.geminiignore`, `.codeiumignore`, `.continueignore` | gitignore syntax |
+| Agent settings | `.claude/settings.json` | `permissions.deny` entries such as `Read(./pnpm-lock.yaml)` |
+| Custom output | stdout | Choose a format with `repoweight diet --help`. |
 
 ## Create a badge
 
@@ -145,8 +142,7 @@ repoweight pack . --budget 100k -o context.md      # Markdown, one fenced block 
 repoweight pack . --budget 32k --format xml        # XML for models that like tagged context
 ```
 
-`pack` skips noise, then ranks files by how useful they are to an agent: root docs (README, AGENTS.md,
-CLAUDE.md), entry points, **how often other files reference them**, and recent git churn. It fills the budget
+`pack` skips noise, then ranks files by how useful they are to an agent: root docs (README and agent instructions), entry points, **how often other files reference them**, and recent git churn. It fills the budget
 greedily and checks the rendered output against the budget, so a 32K local model gets the 32K that matter most.
 
 ## Use it in CI
@@ -186,8 +182,8 @@ Or call the CLI directly: `repoweight . --fail-above 400k` exits with code 1 whe
 | `cloc` / `tokei` | code size | lines | no | no | table |
 | repomix / code2prompt | packs a repo into one prompt | tokens | partly | no | text |
 | token tree CLIs | per-file token counts | tokens | no | no | text tree |
-| Claude Code `/context` | one live session | tokens | no | no | text |
-| **repoweight** | **the whole repo vs. every context window** | **tokens** | **yes, by noise type** | **Cursor, Aider, Gemini CLI, Claude Code** | **interactive treemap** |
+| In-agent context report | one live session | tokens | no | no | text |
+| **repoweight** | **the whole repo vs. every context window** | **tokens** | **yes, by noise type** | **yes, in agent config formats** | **interactive treemap** |
 
 repoweight works alongside these tools: run `repoweight diet` first and the packers and agents all read less noise.
 
@@ -206,8 +202,8 @@ temporary directory and deleted afterwards.
 
 ## Roadmap
 
-- [ ] Exact counts for more tokenizers (Anthropic, Gemini, Llama) behind optional extras
-- [ ] `repoweight diff`: how many tokens a branch or PR adds, as a PR comment from the Action
+- [ ] More exact tokenizers as optional extras
+- [ ] Post the Context Diff summary from the GitHub Action
 - [ ] MCP server mode so agents can ask "what should I read for this task under 50K tokens?"
 - [ ] Per-package budgets for monorepos
 - [ ] A shareable SVG badge: ![tokens](https://img.shields.io/badge/repo%20weight-416K%20tokens-blue)
@@ -235,8 +231,7 @@ add the rule in `src/repoweight/classify.py` and a test case in `tests/test_clas
 Other open-source tools for AI coding agents by the same author:
 [mcp-server-repo-context](https://github.com/metraflaxtech-png/mcp-server-repo-context) (token-budgeted repo context over MCP),
 [llm-tool-schema-lint](https://github.com/metraflaxtech-png/llm-tool-schema-lint),
-[prompttest](https://github.com/metraflaxtech-png/prompttest),
-[claude-code-hooks-starter](https://github.com/metraflaxtech-png/claude-code-hooks-starter).
+[prompttest](https://github.com/metraflaxtech-png/prompttest).
 
 ## License
 
