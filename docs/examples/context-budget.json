@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "rules": [
+    {"path": "src/flask", "max_growth": 1000},
+    {"path": "docs", "max_growth": 2000},
+    {"path": "uv.lock", "max_growth": 20000}
+  ]
+}

@@ -125,6 +125,7 @@ def build_parser() -> argparse.ArgumentParser:
     diff.add_argument("--head-manifest", type=Path, help="JSON array of head paths to count")
     diff.add_argument("--exact", action="store_true", help="use the optional exact tokenizer")
     diff.add_argument("--json", action="store_true", help="print the versioned JSON report")
+    diff.add_argument("--budget-file", type=Path, help="evaluate versioned JSON path budgets")
     diff.add_argument("--html", type=Path, help="write an interactive offline report")
     diff.add_argument("--demo", action="store_true", help="show the bundled real example without Git access")
     diff.add_argument("--top", type=int, default=12, help="maximum terminal rows")
@@ -284,11 +285,14 @@ def cmd_pack(args: argparse.Namespace) -> int:
 def cmd_diff(args: argparse.Namespace) -> int:
     from importlib.resources import files
 
+    from .contextbudget import load_rules
     from .contextdiff import compare, load_manifest
     from .contextreport import html, terminal
 
     title = "Context Diff"
     if args.demo:
+        if args.budget_file:
+            raise ValueError("--budget-file requires Git snapshots; it cannot be used with --demo")
         if args.base is not None or args.base_manifest or args.head_manifest or args.exact or args.merge_base:
             raise ValueError("--demo uses pinned commits and fixed measurement settings")
         resource = files("repoweight").joinpath("examples", "context-demo.json")
@@ -311,6 +315,7 @@ def cmd_diff(args: argparse.Namespace) -> int:
             head_manifest=load_manifest(args.head_manifest),
             merge_base=args.merge_base,
             threshold=args.fail_above_delta,
+            budget_rules=load_rules(args.budget_file),
         )
         title = args.repo.resolve().name
     if args.html:

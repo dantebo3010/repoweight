@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="644" viewBox="0 0 1000 644" role="img" aria-labelledby="title desc">
+<title id="title">See what changed your context.</title><desc id="desc">Repoweight Context Diff on pinned Flask revisions: 403,056 to 463,955 estimated tokens. uv.lock added 60,375 of the 60,899 net increase.</desc>
+<defs><linearGradient id="wash" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#e2e9ff"/><stop offset=".6" stop-color="#ede7ff"/><stop offset="1" stop-color="#d8f5eb"/></linearGradient><pattern id="grid" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.3" fill="#324887" opacity=".12"/></pattern></defs>
+<rect width="1000" height="644" rx="28" fill="url(#wash)"/><rect width="1000" height="644" rx="28" fill="url(#grid)"/>
+<g font-family="system-ui, sans-serif">
+<text x="500" y="50" text-anchor="middle" font-size="17" font-weight="700" letter-spacing="3" fill="#405082">REPOWEIGHT / CONTEXT DIFF</text>
+<text x="500" y="108" text-anchor="middle" font-size="49" font-weight="800" fill="#18223b">See what changed your context.</text>
+<rect x="34" y="149" width="932" height="435" rx="19" fill="#343a63" opacity=".16"/><rect x="34" y="139" width="932" height="435" rx="19" fill="#161e33"/>
+<path d="M53 139h894a19 19 0 0 1 19 19v27H34v-27a19 19 0 0 1 19-19" fill="#232d49"/>
+<circle cx="61" cy="162" r="6" fill="#fc9dad"/><circle cx="81" cy="162" r="6" fill="#ffe08e"/><circle cx="101" cy="162" r="6" fill="#9cf0dc"/>
+<text x="500" y="169" text-anchor="middle" font-family="monospace" font-size="20" fill="#d7e1fb">FLASK / CONTEXT DIFF</text>
+<g font-size="20" font-weight="700" fill="#bac8eb"><text x="62" y="226">BASE TOKENS</text><text x="359" y="226">HEAD TOKENS</text><text x="660" y="226">NET CHANGE</text></g>
+<g font-family="monospace" font-size="43" font-weight="700" fill="#fbfcff"><text x="62" y="276">403,056</text><text x="359" y="276">463,955</text><text x="660" y="276" fill="#ffd6a0">+60,899</text></g>
+<path d="M62 307h876" stroke="#45516d"/>
+<rect x="62" y="330" width="417" height="215" rx="12" fill="#222d49" stroke="#445375"/>
+<rect x="497" y="330" width="441" height="215" rx="12" fill="#222d49" stroke="#445375"/>
+<g font-size="23" font-weight="700" fill="#d9e3ff"><text x="81" y="369">Change map</text><text x="517" y="369">File evidence</text></g>
+<rect x="81" y="388" width="379" height="70" rx="8" fill="#35466e"/>
+<g font-family="monospace" font-size="27" fill="#f5f8ff"><text x="98" y="431">uv.lock</text><text x="445" y="431" text-anchor="end" fill="#ffd6a0">+60,375</text><text x="517" y="431">uv.lock</text><text x="517" y="511">120,291 → 180,666</text></g>
+<rect x="81" y="481" width="379" height="14" rx="7" fill="#55638d"/><rect x="81" y="481" width="376" height="14" rx="7" fill="#91a6ff"/>
+<text x="81" y="526" font-size="21" fill="#d3defb">99% of net growth</text>
+<rect x="749" y="402" width="166" height="38" rx="19" fill="#335452"/><text x="832" y="428" text-anchor="middle" font-size="20" font-weight="700" fill="#b9ffe9">LOCKFILE NOISE</text>
+<text x="518" y="475" font-size="21" fill="#d3defb">Estimated tokens before → after</text>
+<text x="500" y="621" text-anchor="middle" font-family="monospace" font-size="22" fill="#35446e">pallets/flask  ·  2c1b30d → 22d9247</text>
+</g></svg>

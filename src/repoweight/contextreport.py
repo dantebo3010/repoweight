@@ -14,7 +14,18 @@ def terminal(report: dict, top: int = 12) -> str:
     ]
     if report["threshold"] is not None:
         lines.append(
-            f"Growth budget: {report['threshold']:,}  ·  " + ("OVER" if report["over_budget"] else "within")
+            f"Growth budget: {report['threshold']:,}  ·  "
+            + ("OVER" if report["delta"] > report["threshold"] else "within")
+        )
+    for rule in report.get("budget_rules", ()):
+        limits = []
+        for key, label in (("max_growth", "growth"), ("max_tokens", "head")):
+            if rule[key] is not None:
+                limits.append(f"{label} ≤ {rule[key]:,}" + (" (exceeded)" if key in rule["violated"] else ""))
+        verdict = "OVER" if rule["violated"] else "within"
+        lines.append(
+            f"Budget {json.dumps(rule['path'])}: {rule['base_tokens']:,} → {rule['head_tokens']:,} "
+            f"({rule['delta']:+,}) · {verdict} · " + ", ".join(limits)
         )
     for row in report["changes"][:top]:
         label = json.dumps(row["path"], ensure_ascii=True)
@@ -61,6 +72,7 @@ PAGE = r"""<!doctype html>
 <p>What changed in the files available to your agent, and why.</p></header>
 <div class="summary" id="summary" aria-label="Context comparison totals"></div>
 <div class="context"><code id="pair"></code><span id="method"></span><span id="budget"></span></div>
+<section id="policy" class="panel" style="margin-bottom:14px" hidden><h2>Path budgets</h2><ul id="policy-rows"></ul></section>
 <div class="workspace"><section class="panel"><h2>Change map</h2>
 <div class="controls"><input id="search" type="search" aria-label="Filter file paths" placeholder="Filter file paths">
 <select id="mode" aria-label="Filter change type"><option value="all">All changes</option><option value="growth">Growth</option><option value="cuts">Reductions</option><option value="scope">Scope changes</option></select></div>
@@ -93,7 +105,20 @@ for(const [name,value,note] of [
 }
 byId('pair').textContent=data.title+' · '+data.base.commit.slice(0,8)+' → '+data.head.commit.slice(0,8);
 byId('method').textContent=data.profile+' profile / '+data.tokenizer;
-if(data.threshold!==null) byId('budget').textContent=(data.over_budget?'Over':'Within')+' growth budget: '+fmt(data.threshold);
+if(data.threshold!==null) byId('budget').textContent=(data.delta>data.threshold?'Over':'Within')+' growth budget: '+fmt(data.threshold);
+const budgets = data.budget_rules ?? [];
+if (budgets.length) {
+  byId('policy').hidden = false;
+  for (const rule of budgets) {
+    const parts = [['max_growth','growth'],['max_tokens','head']].filter(([key])=>rule[key]!==null)
+      .map(([key,label])=>label+' ≤ '+fmt(rule[key])+(rule.violated.includes(key)?' (exceeded)':''));
+    const line = make('li');
+    line.append(make('code',rule.path),document.createTextNode(
+      ': '+fmt(rule.base_tokens)+' → '+fmt(rule.head_tokens)+' ('+signed(rule.delta)+') · '
+      +(rule.violated.length?'OVER':'within')+' · '+parts.join(', ')));
+    byId('policy-rows').append(line);
+  }
+}
 const exclusions = obj => Object.entries(obj).map(([k,v])=>k+': '+fmt(v)).join(', ') || 'none';
 byId('coverage').textContent=fmt(data.base.counted_files)+' → '+fmt(data.head.counted_files)
   +' text files counted. Unmeasured in scope: base '+exclusions(data.base.unmeasured_in_scope)

@@ -5,6 +5,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-19
+
+### Added
+
+- Set per-path growth and absolute token caps with `repoweight diff --budget-file`. Each check uses the full base and head snapshots and reports its limits in terminal, JSON and standalone HTML.
+- See the policy in action in a pinned Flask comparison, including the lockfile that exceeds its cap.
+
 ## [0.2.0] - 2026-12-18
 
 ### Added
@@ -43,7 +50,8 @@ All notable changes to this project are documented here. The format follows
 - Remote targets: GitHub URLs and `gh:owner/repo` are shallow-cloned to a temp dir.
 - `--json` output and `--fail-above` for CI, plus a composite GitHub Action.
 
-[Unreleased]: https://github.com/metraflaxtech-png/repoweight/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/metraflaxtech-png/repoweight/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/metraflaxtech-png/repoweight/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/metraflaxtech-png/repoweight/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/metraflaxtech-png/repoweight/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/metraflaxtech-png/repoweight/releases/tag/v0.1.0
