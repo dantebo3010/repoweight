@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Regression coverage for combined token and growth limits at the boundary and one token over.
+
 ## [0.3.0] - 2026-12-19
 
 ### Added

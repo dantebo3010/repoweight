@@ -5,7 +5,7 @@ import json
 import pytest
 
 from repoweight.cli import main
-from repoweight.contextbudget import load_rules
+from repoweight.contextbudget import Rule, evaluate, load_rules
 from repoweight.contextreport import html, terminal
 from tests.test_contextdiff import commit, repo, run, write  # noqa: F401
 
@@ -14,6 +14,17 @@ def policy(root, rules):
     path = root / "budget.json"
     path.write_text(json.dumps({"version": 1, "rules": rules}), encoding="utf-8")
     return path
+
+
+def test_combined_budget_allows_equality_and_reports_both_overruns():
+    rules = (Rule("api", max_growth=2, max_tokens=5),)
+    before = {"api/main.py": 3}
+
+    (at_limit,) = evaluate(rules, before, {"api/main.py": 5})
+    assert at_limit["violated"] == []
+
+    (over_limit,) = evaluate(rules, before, {"api/main.py": 6})
+    assert over_limit["violated"] == ["max_growth", "max_tokens"]
 
 
 def test_scoped_budgets_include_unchanged_files_and_account_for_moves(repo):  # noqa: F811
