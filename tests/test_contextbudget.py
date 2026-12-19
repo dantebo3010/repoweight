@@ -31,8 +31,8 @@ def test_budget_matches_a_file_deleted_from_head(repo):  # noqa: F811
     assert result["violated"] == []
     assert not report["over_budget"]
 
-    
-    def test_combined_budget_allows_equality_and_reports_both_overruns():
+
+def test_combined_budget_allows_equality_and_reports_both_overruns():
     rules = (Rule("api", max_growth=2, max_tokens=5),)
     before = {"api/main.py": 3}
 
