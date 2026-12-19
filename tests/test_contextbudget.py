@@ -124,3 +124,25 @@ def test_demo_rejects_policy_without_full_snapshots(tmp_path, capsys):
     file = policy(tmp_path, [{"path": ".", "max_growth": 0}])
     assert main(["diff", "--demo", "--budget-file", str(file)]) == 2
     assert "requires Git snapshots" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    "limits, expected",
+    [
+        ({"max_tokens": 6, "max_growth": 3}, []),
+        ({"max_tokens": 5, "max_growth": 3}, ["max_tokens"]),
+        ({"max_tokens": 6, "max_growth": 2}, ["max_growth"]),
+        ({"max_tokens": 5, "max_growth": 2}, ["max_growth", "max_tokens"]),
+    ],
+)
+def test_budget_boundaries_are_inclusive_and_one_over_violates(repo, limits, expected):  # noqa: F811
+    write(repo, "api/base.py", "one two three")
+    base = commit(repo, "base")
+    write(repo, "api/added.py", "four five six")
+    commit(repo, "head")
+
+    report = run(repo, base, budget_rules=load_rules(policy(repo, [{"path": "api", **limits}])))
+    row = report["budget_rules"][0]
+
+    assert (row["base_tokens"], row["head_tokens"], row["delta"]) == (3, 6, 3)
+    assert row["violated"] == expected
