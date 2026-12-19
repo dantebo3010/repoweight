@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows
 
 ### Tests
 
+- Check that invalid UTF-8 in a budget file reports the file name and prevents HTML output.
 - Check that a path budget still matches a deleted file and reports its full token count as a decrease.
 ### Added
 

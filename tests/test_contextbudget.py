@@ -136,6 +136,19 @@ def test_cli_scoped_failure_still_writes_json_and_html(repo, capsys):  # noqa: F
     assert "matched neither" in capsys.readouterr().err
 
 
+def test_non_utf8_policy_reports_the_path_without_writing_html(repo, capsys):  # noqa: F811
+    write(repo, "api/base.py", "one two three")
+    commit(repo, "base")
+    policy_file = repo / "invalid-policy.json"
+    policy_file.write_bytes(b'{"version": 1, "rules": [{"path": "\xff", "max_tokens": 0}]}')
+    report_file = repo / "report.html"
+
+    args = ["diff", "HEAD", "--repo", str(repo), "--budget-file", str(policy_file)]
+    assert main([*args, "--html", str(report_file)]) == 2
+    assert policy_file.name in capsys.readouterr().err
+    assert not report_file.exists()
+
+
 def test_demo_rejects_policy_without_full_snapshots(tmp_path, capsys):
     file = policy(tmp_path, [{"path": ".", "max_growth": 0}])
     assert main(["diff", "--demo", "--budget-file", str(file)]) == 2
