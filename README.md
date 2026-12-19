@@ -1,23 +1,34 @@
 <div align="center">
+<h1><img src="docs/mark.svg" width="44" alt=""> repoweight</h1>
 
-# repoweight
+[![CI](https://github.com/metraflaxtech-png/repoweight/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/metraflaxtech-png/repoweight/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/repoweight)](https://pypi.org/project/repoweight/)
+[![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![Python](https://img.shields.io/pypi/pyversions/repoweight)](https://pypi.org/project/repoweight/)
 
-**See how much your repo weighs in LLM tokens, what's wasting context, and how to fit it into any context window.**
+**See what changed your context.**
 
-Scan a repo, compare two commits, and write ignore rules for coding agents.
-Zero dependencies, no API keys, nothing leaves your machine.
-
-[![CI](https://github.com/metraflaxtech-png/repoweight/actions/workflows/ci.yml/badge.svg)](https://github.com/metraflaxtech-png/repoweight/actions/workflows/ci.yml)
-![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12%20%7C%203.13-blue)
-![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
-
-[**Live Context Diff**](https://metraflaxtech-png.github.io/repoweight/examples/context-diff.html) · [Vite treemap](https://metraflaxtech-png.github.io/repoweight/) ·
-[Quickstart](#30-second-quickstart) · [Context Diff](#context-diff) · [How it works](#how-it-works) · [GitHub Action](#use-it-in-ci)
-
-<img src="docs/assets/demo.gif" alt="repoweight scanning the vite repository in a terminal: 2.04M tokens, context-fit bars for 8K to 2M windows, heaviest files, and a diet that cuts 38%" width="760">
+<a href="https://metraflaxtech-png.github.io/repoweight/examples/context-diff.html"><img src="docs/hero.svg" width="100%" alt="Flask Context Diff: 60,899 added estimated tokens; 60,375 came from uv.lock"></a>
 
 </div>
+
+repoweight measures how much context a repo costs a coding agent. See which files
+drive growth, compare two Git commits, or gate context growth by path in CI.
+No API keys or runtime dependencies.
+
+## 30-second quickstart
+
+```bash
+# run it once without installing (needs uv)
+uvx repoweight .
+
+# or install it
+pipx install repoweight   # or: pip install repoweight
+repoweight .                        # weigh the current repo
+repoweight gh:pallets/flask --open  # any GitHub repo, opens the interactive treemap
+```
+
+[Good first issues](https://github.com/metraflaxtech-png/repoweight/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22+no%3Aassignee) · [Live Context Diff](https://metraflaxtech-png.github.io/repoweight/examples/context-diff.html)
 
 ## Why
 
@@ -32,18 +43,6 @@ Most people guess. repoweight measures:
 - **What's dead weight?** Lockfiles, minified and generated code, vendored code, snapshots, fixtures, big data files, SVG assets, changelogs and bundled license text.
 - **How do I fix it?** Ready-to-use ignore rules for each tool, written for you with one flag.
 - **What should the agent read first?** A budget-aware `pack` that picks the most central files for a token budget.
-
-## 30-second quickstart
-
-```bash
-# run it once without installing (needs uv)
-uvx repoweight .
-
-# or install it
-pipx install repoweight   # or: pip install repoweight
-repoweight .                        # weigh the current repo
-repoweight gh:pallets/flask --open  # any GitHub repo, opens the interactive treemap
-```
 
 ## Context Diff
 
@@ -85,6 +84,39 @@ and the agent-specific profiles add their root ignore file (see `repoweight diff
 explicit Git-style models, not reproductions of agent internals. Counts exclude binaries,
 symlinks, submodules and files over 4 MB. They are sums of file token counts, not actual
 model requests. Use `--exact` with `pip install '.[exact]'` for exact per-file tokenizer counts.
+
+### Set a budget for each path
+
+A repo-wide limit can hide growth in one package. Check paths independently with
+a versioned JSON policy:
+
+```json
+{
+  "version": 1,
+  "rules": [
+    {"path": "src", "max_growth": 500, "max_tokens": 60000},
+    {"path": "docs", "max_growth": 2000}
+  ]
+}
+```
+
+```sh
+git show origin/main:context-budget.json > /tmp/base-context-budget.json
+repoweight diff origin/main HEAD --merge-base --budget-file /tmp/base-context-budget.json --html budget.html
+```
+
+Use the policy from a trusted ref in CI so a PR cannot loosen its own limits.
+A path matches a repo-relative file or directory and its descendants. Use `.` for
+the whole tree. Overlapping rules are evaluated separately. An unmatched path or
+invalid policy exits **2**, and any exceeded cap exits **1** after writing the report.
+Absolute limits include unchanged in-scope files; growth is head minus base within
+each path. All counts use the comparison’s chosen profile and tokenizer.
+
+On Flask 3.1.2 → 3.1.3, the source and docs limits pass, but `uv.lock`
+adds 60,375 estimated tokens against a 20,000-token cap.
+
+[See the Flask budget report](https://metraflaxtech-png.github.io/repoweight/examples/context-budget.html)
+· [Example policy](docs/examples/context-budget.json)
 
 <details>
 <summary>Reproduce the sample measurements</summary>

@@ -1,0 +1,104 @@
+from __future__ import annotations
+
+import json
+
+import pytest
+
+from repoweight.cli import main
+from repoweight.contextbudget import load_rules
+from repoweight.contextreport import html, terminal
+from tests.test_contextdiff import commit, repo, run, write  # noqa: F401
+
+
+def policy(root, rules):
+    path = root / "budget.json"
+    path.write_text(json.dumps({"version": 1, "rules": rules}), encoding="utf-8")
+    return path
+
+
+def test_scoped_budgets_include_unchanged_files_and_account_for_moves(repo):  # noqa: F811
+    write(repo, "api/stable.py", "one two three")
+    write(repo, "api/move.py", "seven eight nine")
+    write(repo, "api-v2/no.py", "never in api scope")
+    base = commit(repo, "initial")
+    (repo / "worker").mkdir()
+    (repo / "api" / "move.py").rename(repo / "worker" / "move.py")
+    commit(repo, "move")
+    rules = load_rules(
+        policy(
+            repo,
+            [
+                {"path": "worker", "max_growth": 2, "max_tokens": 3},
+                {"path": "api", "max_tokens": 2},
+                {"path": ".", "max_growth": 0},
+            ],
+        )
+    )
+    report = run(repo, base, budget_rules=rules)
+    api, worker = report["budget_rules"][1], report["budget_rules"][0]
+    assert (api["base_tokens"], api["head_tokens"], api["delta"], api["violated"]) == (
+        6,
+        3,
+        -3,
+        ["max_tokens"],
+    )
+    assert (worker["base_tokens"], worker["head_tokens"], worker["delta"], worker["violated"]) == (
+        0,
+        3,
+        3,
+        ["max_growth"],
+    )
+    assert report["budget_rules"][2]["violated"] == []
+    assert report["delta"] == 0
+    assert 'Budget "worker": 0 → 3 (+3) · OVER' in terminal(report)
+    assert "Path budgets" in html(report)
+
+
+@pytest.mark.parametrize(
+    "rule",
+    [
+        {"path": "api", "max_growth": True},
+        {"path": "../api", "max_growth": 1},
+        {"path": "/api", "max_growth": 1},
+        {"path": "api\\worker", "max_growth": 1},
+        {"path": "api/", "max_growth": 1},
+        {"path": "api", "max_growth": -1},
+        {"path": "api", "max_growth": 2**53},
+        {"path": "api", "max_tokens": None},
+        {"path": "api", "max_groth": 1},
+    ],
+)
+def test_bad_rules_are_not_silently_ignored(tmp_path, rule):
+    with pytest.raises(ValueError, match="budget rule"):
+        load_rules(policy(tmp_path, [rule]))
+
+
+def test_duplicate_keys_and_paths_are_errors(tmp_path):
+    path = tmp_path / "budget.json"
+    path.write_text('{"version":1,"version":1,"rules":[]}', encoding="utf-8")
+    with pytest.raises(ValueError, match="duplicate budget key"):
+        load_rules(path)
+    with pytest.raises(ValueError, match="duplicate budget path"):
+        load_rules(policy(tmp_path, [{"path": ".", "max_tokens": 1}] * 2))
+
+
+def test_cli_scoped_failure_still_writes_json_and_html(repo, capsys):  # noqa: F811
+    write(repo, "api/some.py", "def function():\n    return 12345\n")
+    commit(repo, "head")
+    policy_file = policy(repo, [{"path": "api", "max_tokens": 0}])
+    report_file = repo / "report.html"
+    args = ["diff", "HEAD", "--repo", str(repo), "--budget-file", str(policy_file), "--json"]
+    assert main([*args, "--html", str(report_file)]) == 1
+    report = json.loads(capsys.readouterr().out)
+    assert report["budget_rules"][0]["violated"] == ["max_tokens"]
+    assert report["delta"] == 0
+    assert "Path budgets" in report_file.read_text(encoding="utf-8")
+    policy(repo, [{"path": "not-a-real-path", "max_tokens": 0}])
+    assert main(args) == 2
+    assert "matched neither" in capsys.readouterr().err
+
+
+def test_demo_rejects_policy_without_full_snapshots(tmp_path, capsys):
+    file = policy(tmp_path, [{"path": ".", "max_growth": 0}])
+    assert main(["diff", "--demo", "--budget-file", str(file)]) == 2
+    assert "requires Git snapshots" in capsys.readouterr().err

@@ -11,6 +11,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path, PurePosixPath
 
 from .classify import classify
+from .contextbudget import Rule as BudgetRule
+from .contextbudget import evaluate
 from .scan import BINARY_SNIFF, MAX_READ_BYTES
 from .tokens import TokenCounter
 
@@ -320,6 +322,7 @@ def compare(
     cap: int = MAX_READ_BYTES,
     merge_base: bool = False,
     threshold: int | None = None,
+    budget_rules: tuple[BudgetRule, ...] = (),
 ) -> dict:
     if profile not in PROFILE_RULES or not 0 < cap <= MAX_READ_BYTES:
         raise ValueError("unknown profile or blob cap out of range")
@@ -390,6 +393,13 @@ def compare(
     delta = totals_after["tokens"] - totals_before["tokens"]
     if delta != sum(row["delta"] for row in changes):
         raise ValueError("Git comparison did not reconcile; refusing to report incomplete attribution")
+    budget = (
+        evaluate(
+            budget_rules, {p: f.visible for p, f in before.items()}, {p: f.visible for p, f in after.items()}
+        )
+        if budget_rules
+        else []
+    )
     return {
         "schema": "repoweight.context-diff.v1",
         "profile": profile,
@@ -401,6 +411,7 @@ def compare(
         "content_delta": sum(row["content_delta"] for row in changes),
         "threshold": threshold,
         "over_budget": threshold is not None and delta > threshold,
+        **({"budget_rules": budget} if budget else {}),
         "coverage": {
             "base_manifest_missing": sorted(base_manifest - left.keys()) if base_manifest is not None else [],
             "head_manifest_missing": sorted(head_manifest - right.keys())
