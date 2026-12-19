@@ -5,6 +5,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Tests
+
+- Check that a path budget still matches a deleted file and reports its full token count as a decrease.
 ### Added
 
 - Regression coverage for combined token and growth limits at the boundary and one token over.

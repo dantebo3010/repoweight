@@ -16,6 +16,22 @@ def policy(root, rules):
     return path
 
 
+def test_budget_matches_a_file_deleted_from_head(repo):  # noqa: F811
+    write(repo, "api/old.py", "one two three")
+    write(repo, "api/keep.py", "still here")
+    base = commit(repo, "initial")
+    (repo / "api" / "old.py").unlink()
+    commit(repo, "delete old.py")
+    rules = load_rules(policy(repo, [{"path": "api/old.py", "max_tokens": 0, "max_growth": 0}]))
+
+    report = run(repo, base, budget_rules=rules)
+    (result,) = report["budget_rules"]
+    assert result["path"] == "api/old.py"
+    assert (result["base_tokens"], result["head_tokens"], result["delta"]) == (3, 0, -3)
+    assert result["violated"] == []
+    assert not report["over_budget"]
+
+
 def test_combined_budget_allows_equality_and_reports_both_overruns():
     rules = (Rule("api", max_growth=2, max_tokens=5),)
     before = {"api/main.py": 3}
