@@ -5,6 +5,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Tests
+
+- Check that a path budget still matches a deleted file and reports its full token count as a decrease.
+
 ## [0.3.0] - 2026-12-19
 
 ### Added
