@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "repoweight"
-version = "0.2.0"
+version = "0.3.0"
 description = "See how much your repo weighs in LLM tokens, what's wasting context, and how to fit it in any context window."
 readme = "README.md"
 license = { text = "MIT" }

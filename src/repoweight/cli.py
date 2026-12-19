@@ -322,7 +322,7 @@ def cmd_diff(args: argparse.Namespace) -> int:
         args.html.write_text(html(report, title), encoding="utf-8")
         print(f"Wrote {args.html}", file=sys.stderr)
     print(json.dumps(report, indent=2) if args.json else terminal(report, max(0, args.top)))
-    return int(report["over_budget"] or any(rule["violated"] for rule in report.get("budget_rules", ())))
+    return int(report["over_budget"])
 
 
 def main(argv: Sequence[str] | None = None) -> int:

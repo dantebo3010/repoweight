@@ -87,7 +87,8 @@ model requests. Use `--exact` with `pip install '.[exact]'` for exact per-file t
 
 ### Set a budget for each path
 
-A repo-wide limit can hide growth in one package. Check paths independently with
+Path budgets require repoweight 0.3.0 or newer. A repo-wide limit can hide growth in
+one package. Check paths independently with
 a versioned JSON policy:
 
 ```json
@@ -183,7 +184,7 @@ Fail the build when the repo gets too heavy for your agents, and get a report in
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: metraflaxtech-png/repoweight@v0.1.1
+- uses: metraflaxtech-png/repoweight@v0.3.0
   with:
     fail-above: 400k   # tokens after the diet
 ```

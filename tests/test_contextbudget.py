@@ -49,7 +49,7 @@ def test_scoped_budgets_include_unchanged_files_and_account_for_moves(repo):  # 
         ["max_growth"],
     )
     assert report["budget_rules"][2]["violated"] == []
-    assert report["delta"] == 0
+    assert report["delta"] == 0 and report["over_budget"]
     assert 'Budget "worker": 0 → 3 (+3) · OVER' in terminal(report)
     assert "Path budgets" in html(report)
 
@@ -87,11 +87,22 @@ def test_cli_scoped_failure_still_writes_json_and_html(repo, capsys):  # noqa: F
     commit(repo, "head")
     policy_file = policy(repo, [{"path": "api", "max_tokens": 0}])
     report_file = repo / "report.html"
-    args = ["diff", "HEAD", "--repo", str(repo), "--budget-file", str(policy_file), "--json"]
+    args = [
+        "diff",
+        "HEAD",
+        "--repo",
+        str(repo),
+        "--budget-file",
+        str(policy_file),
+        "--json",
+        "--fail-above-delta",
+        "0",
+    ]
     assert main([*args, "--html", str(report_file)]) == 1
     report = json.loads(capsys.readouterr().out)
     assert report["budget_rules"][0]["violated"] == ["max_tokens"]
-    assert report["delta"] == 0
+    assert report["delta"] == 0 and report["over_budget"]
+    assert "Growth budget: 0  ·  within" in terminal(report)
     assert "Path budgets" in report_file.read_text(encoding="utf-8")
     policy(repo, [{"path": "not-a-real-path", "max_tokens": 0}])
     assert main(args) == 2

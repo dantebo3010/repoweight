@@ -410,7 +410,8 @@ def compare(
         "scope_delta": sum(row["scope_delta"] for row in changes),
         "content_delta": sum(row["content_delta"] for row in changes),
         "threshold": threshold,
-        "over_budget": threshold is not None and delta > threshold,
+        "over_budget": (threshold is not None and delta > threshold)
+        or any(row["violated"] for row in budget),
         **({"budget_rules": budget} if budget else {}),
         "coverage": {
             "base_manifest_missing": sorted(base_manifest - left.keys()) if base_manifest is not None else [],

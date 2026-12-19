@@ -14,7 +14,8 @@ def terminal(report: dict, top: int = 12) -> str:
     ]
     if report["threshold"] is not None:
         lines.append(
-            f"Growth budget: {report['threshold']:,}  ·  " + ("OVER" if report["over_budget"] else "within")
+            f"Growth budget: {report['threshold']:,}  ·  "
+            + ("OVER" if report["delta"] > report["threshold"] else "within")
         )
     for rule in report.get("budget_rules", ()):
         limits = []
@@ -104,7 +105,7 @@ for(const [name,value,note] of [
 }
 byId('pair').textContent=data.title+' · '+data.base.commit.slice(0,8)+' → '+data.head.commit.slice(0,8);
 byId('method').textContent=data.profile+' profile / '+data.tokenizer;
-if(data.threshold!==null) byId('budget').textContent=(data.over_budget?'Over':'Within')+' growth budget: '+fmt(data.threshold);
+if(data.threshold!==null) byId('budget').textContent=(data.delta>data.threshold?'Over':'Within')+' growth budget: '+fmt(data.threshold);
 const budgets = data.budget_rules ?? [];
 if (budgets.length) {
   byId('policy').hidden = false;
