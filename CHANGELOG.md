@@ -9,6 +9,7 @@ All notable changes to this project are documented here. The format follows
 
 - Check that invalid UTF-8 in a budget file reports the file name and prevents HTML output.
 - Check that a path budget still matches a deleted file and reports its full token count as a decrease.
+- Check that a symlinked base budget policy is rejected.
 ### Added
 
 - Regression coverage for combined token and growth limits at the boundary and one token over.
