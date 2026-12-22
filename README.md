@@ -168,6 +168,33 @@ repoweight: 10 rules hide 778K tokens (2.04M -> 1.26M)
 `repoweight badge . -o repoweight.svg` writes a self-contained SVG showing tokens after the diet.
 Use `--total` to show the raw token count instead.
 
+### Check a budget on pull requests
+
+Add a versioned `context-budget.json` to your base branch (see the
+[example policy](docs/examples/context-budget.json)), then copy
+[`pr-context-budget.yml`](docs/examples/pr-context-budget.yml) into `.github/workflows/`.
+
+The check reads the policy from the PR event’s **base commit**, not the proposed
+changes. It compares the PR head against the merge base, using the released
+repoweight wheel and a read-only token. It does not run scripts from the checkout.
+GitHub’s normal approval rules for fork workflows still apply.
+
+| Result | What you get |
+| --- | --- |
+| Within budget | Passing check and a downloadable HTML + JSON report |
+| Over budget | Failing check with the same reports, so you can see which path grew |
+| Missing or invalid policy | Failing check with a setup error rather than an empty report |
+
+[![Example PR report showing api.py increased from 2 to 7 estimated tokens](docs/assets/pr-context-budget.svg)](https://metraflaxtech-png.github.io/repoweight/examples/pr-context-budget.html)
+
+Open the `context-budget` artifact from the Actions run. The
+[interactive example](https://metraflaxtech-png.github.io/repoweight/examples/pr-context-budget.html)
+is an actual report from a small test repository: the PR loosens the budget,
+but the base policy still flags the growth in `api.py`. For a larger example, see
+the [Flask report](https://metraflaxtech-png.github.io/repoweight/examples/context-budget.html).
+Token counts are estimates and follow the repository’s ignore rules.
+Review changes to those rules like any other change.
+
 ## Pack the right files for a budget
 
 ```bash

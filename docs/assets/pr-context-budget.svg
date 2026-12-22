@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="330" viewBox="0 0 1000 330" role="img" aria-labelledby="title desc">
+ <title id="title">The PR budget comes from the base branch</title>
+ <desc id="desc">Example report: api.py grows from two to seven estimated tokens, exceeding a zero-token growth allowance.</desc>
+ <defs>
+  <linearGradient id="bg" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#e0e7ff"/><stop offset="1" stop-color="#b9f4e6"/></linearGradient>
+ </defs>
+ <rect width="1000" height="330" rx="25" fill="url(#bg)"/>
+ <text x="52" y="61" fill="#15223a" font-family="system-ui,sans-serif" font-size="34" font-weight="700">Keep the budget on the base branch.</text>
+ <rect x="57" y="93" width="896" height="194" rx="16" fill="#596b83" opacity=".19"/>
+ <rect x="52" y="86" width="896" height="194" rx="16" fill="#15223a"/>
+ <circle cx="76" cy="108" r="4" fill="#fda4af"/><circle cx="91" cy="108" r="4" fill="#fde68a"/><circle cx="106" cy="108" r="4" fill="#99f6e4"/>
+ <text x="128" y="114" fill="#d1def4" font-family="system-ui,sans-serif" font-size="16">PR context budget · example report</text>
+ <path d="M70 132h860" stroke="#425471"/>
+ <text x="76" y="169" fill="#f7f9ff" font-family="ui-monospace,monospace" font-size="22">api.py</text>
+ <text x="76" y="210" fill="#ccdcf3" font-family="ui-monospace,monospace" font-size="22">2 → 7 estimated tokens  ·  +5 growth</text>
+ <text x="76" y="246" fill="#ccdcf3" font-family="ui-monospace,monospace" font-size="17">Allowed growth: 0  /  policy from PR base</text>
+ <rect x="741" y="146" width="178" height="44" rx="22" fill="#712c3f"/>
+ <text x="830" y="174" text-anchor="middle" fill="#fff0f4" font-family="system-ui,sans-serif" font-size="18" font-weight="650">OVER BUDGET</text>
+</svg>
