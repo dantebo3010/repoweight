@@ -75,3 +75,45 @@ def test_base_policy_controls_pr_report(repo, tmp_path, max_growth, expected):  
     assert report["over_budget"] is (expected == 1)
     assert report["budget_rules"][0]["max_growth"] == max_growth
     assert "Path budgets" in (report_dir / "context-budget.html").read_text(encoding="utf-8")
+
+
+def test_symlinked_base_policy_is_rejected(repo, tmp_path):  # noqa: F811
+    write(repo, "api.py", "starting\n")
+    write(
+        repo,
+        "context-budget.json",
+        json.dumps({"version": 1, "rules": [{"path": "api.py", "max_growth": 10_000}]}),
+    )
+    ancestor = commit(repo, "common ancestor")
+    (repo / "context-budget.json").unlink()
+    (repo / "context-budget.json").symlink_to("api.py")
+    base = commit(repo, "symlinked base policy")
+    git(repo, "checkout", "-qb", "topic", ancestor)
+    write(
+        repo,
+        "context-budget.json",
+        json.dumps({"version": 1, "rules": [{"path": "api.py", "max_growth": 20_000}]}),
+    )
+    write(repo, "api.py", "starting with four more words here\n")
+    head = commit(repo, "grow source and edit policy")
+    output = tmp_path / "step-output"
+    output.touch()
+    result = subprocess.run(
+        ["bash", "-c", step_script()],
+        cwd=tmp_path,
+        env={
+            **os.environ,
+            "BASE_SHA": base,
+            "HEAD_SHA": head,
+            "RUNNER_TEMP": str(tmp_path),
+            "GITHUB_WORKSPACE": str(repo),
+            "GITHUB_OUTPUT": str(output),
+        },
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    assert result.returncode == 2, result.stdout + result.stderr
+    assert "on the base branch first" in result.stderr
+    assert output.read_text(encoding="utf-8") == ""
+    assert not list(tmp_path.glob("repoweight-report.*"))
